@@ -149,7 +149,7 @@ export function ReportForm() {
         setLocationSource("browser_gps");
         applyCoordinateSuggestion(lat, lng);
         const suggested = suggestNearestWard(lat, lng);
-        if (accuracy > 2000) {
+        if (accuracy > 5000) {
           const km = (accuracy / 1000).toFixed(1);
           setLocationNotice(
             `Approximate network location captured (±${km} km). Drag the pin or tap the map to fine-tune the exact spot.`
@@ -219,7 +219,7 @@ export function ReportForm() {
         }
         onFinalError(err);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
     );
   };
 

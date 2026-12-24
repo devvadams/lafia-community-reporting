@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Please confirm your email address using the link sent to your inbox before signing in. Tap below to resend a fresh link.",
+              "Please verify your email with the 6-digit code before signing in. Tap below to enter your code or resend a new one.",
             needsConfirmation: true,
           },
           { status: 403 }

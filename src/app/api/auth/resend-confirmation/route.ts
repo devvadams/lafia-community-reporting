@@ -54,6 +54,6 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     message:
-      "If that account is pending confirmation, a fresh confirmation link has been sent.",
+      "If that account is pending verification, a fresh 6-digit code has been sent.",
   });
 }

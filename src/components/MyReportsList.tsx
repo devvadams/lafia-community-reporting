@@ -407,7 +407,7 @@ export function MyReportsList() {
                             </span>
                             <span className="mt-1.5 block font-medium text-black">
                               {report.location.source === "browser_gps"
-                                ? "Browser geolocation"
+                                ? "Phone / device location"
                                 : "Manual map selection"}
                             </span>
                           </div>

@@ -79,16 +79,16 @@ export function LocationPermissionDialog({
               id="location-dialog-title"
               className="pr-10 text-xl font-semibold tracking-tight text-black sm:text-2xl"
             >
-              Enable device location
+              Enable phone / device location
             </h2>
 
             <p
               id="location-dialog-description"
               className="mt-3.5 text-sm leading-relaxed text-[#475569]"
             >
-              Please allow location access before proceeding so this report can
-              capture accurate coordinates within Lafia LGA and suggest the
-              nearest ward.
+              Please allow your phone or device location before proceeding so
+              this report can capture accurate coordinates within Lafia LGA and
+              suggest the nearest ward.
             </p>
 
             <p className="mt-3 text-xs leading-relaxed text-[#64748B]">
@@ -144,14 +144,14 @@ export function LocationPermissionDialog({
                       className="h-4 w-4 animate-spin"
                       aria-hidden="true"
                     />
-                    Getting device location...
+                    Getting phone / device location...
                   </>
                 ) : (
                   <>
                     <Crosshair className="h-4 w-4" aria-hidden="true" />
                     {errorMessage
-                      ? "Try device location again"
-                      : "Enable & use device location"}
+                      ? "Try phone / device location again"
+                      : "Use phone / device location"}
                   </>
                 )}
               </button>

@@ -7,6 +7,7 @@ import { Loader2, Eye, EyeOff, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "./AuthProvider";
 import { PageMotion } from "./BrandAndMotion";
+import { OtpVerificationDialog } from "./OtpVerificationDialog";
 
 export function AuthForm() {
   const router = useRouter();
@@ -32,37 +33,71 @@ export function AuthForm() {
   const [needsResend, setNeedsResend] = useState(false);
   const [error, setError] = useState<string | null>(callbackError);
   const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
+  const [otpDialogOpen, setOtpDialogOpen] = useState(false);
+  const [otpEmail, setOtpEmail] = useState("");
   const [demoOpen, setDemoOpen] = useState(false);
+
+  const sendOtpCode = async (targetEmail: string): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/auth/resend-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: targetEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Could not send 6-digit code.");
+        toast.error(data.error ?? "Could not send 6-digit code.");
+        return false;
+      }
+      toast.success("6-digit verification code sent.");
+      return true;
+    } catch {
+      setError("Network error while requesting verification code.");
+      return false;
+    }
+  };
 
   const handleResendConfirmation = async () => {
     if (!email.trim()) {
-      setError("Enter your email address first so we can resend the link.");
+      setError("Enter your email address first so we can send the 6-digit code.");
       return;
     }
     setResending(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/resend-confirmation", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error ?? "Could not resend confirmation email.");
-        toast.error(data.error ?? "Could not resend confirmation email.");
-        return;
+      const ok = await sendOtpCode(email.trim());
+      if (ok) {
+        setOtpEmail(email.trim().toLowerCase());
+        setOtpDialogOpen(true);
       }
-      setConfirmationNotice(
-        data.message ??
-          "If that account is pending confirmation, a fresh verification link has been sent."
-      );
-      toast.success("Verification email requested.");
-    } catch {
-      setError("Network error while requesting verification email.");
     } finally {
       setResending(false);
     }
+  };
+
+  const handleOtpVerified = (verifiedUser: {
+    id: string;
+    email: string;
+    displayName: string;
+    role: "resident" | "admin" | "system_admin";
+    createdAt: string;
+  }) => {
+    setOtpDialogOpen(false);
+    setUser(verifiedUser);
+    toast.success(`Email verified. Welcome, ${verifiedUser.displayName}.`);
+
+    const isAdmin =
+      verifiedUser.role === "admin" || verifiedUser.role === "system_admin";
+    const safeNext =
+      nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+        ? nextPath
+        : isAdmin
+          ? "/admin"
+          : "/report";
+
+    router.push(safeNext);
+    router.refresh();
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -117,10 +152,12 @@ export function AuthForm() {
 
       if (data.requiresEmailConfirmation) {
         setNeedsResend(true);
+        setOtpEmail(email.trim().toLowerCase());
+        setOtpDialogOpen(true);
         setConfirmationNotice(
-          `Account created! We sent a confirmation link to ${email}. Confirm your email, then sign in.`
+          `Approved — a 6-digit verification code was sent to ${email}. Enter it to finish signing in.`
         );
-        toast.success("Account created. Check your email to confirm sign-in.");
+        toast.success("6-digit verification code sent.");
         setTab("login");
         return;
       }
@@ -172,6 +209,13 @@ export function AuthForm() {
 
   return (
     <PageMotion className="mx-auto max-w-md px-4 py-12 sm:py-20">
+      <OtpVerificationDialog
+        open={otpDialogOpen}
+        email={otpEmail || email.trim().toLowerCase()}
+        onClose={() => setOtpDialogOpen(false)}
+        onVerified={handleOtpVerified}
+        onResend={() => sendOtpCode(otpEmail || email.trim().toLowerCase())}
+      />
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl">
           {tab === "login"
@@ -365,7 +409,7 @@ export function AuthForm() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F6F8FB] px-4 py-2.5 text-xs font-medium text-[#0F6FE0] transition-colors hover:border-[#2391FF] disabled:opacity-60"
             >
               {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Resend confirmation email
+              Enter / resend 6-digit OTP code
             </button>
           )}
 

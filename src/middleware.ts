@@ -85,6 +85,6 @@ export const config = {
     /*
      * Match all request paths except static files, images, and metadata assets.
      */
-    "/((?!_next/static|_next/image|icon.svg|favicon.ico|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)",
+    "/((?!_next/static|_next/image|icon.svg|favicon.ico|sw.js|robots.txt|sitemap.xml|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt)$).*)",
   ],
 };

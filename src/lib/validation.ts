@@ -30,6 +30,14 @@ export const emailOnlySchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
 });
 
+export const verifyOtpSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+  token: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter the 6-digit verification code from your email."),
+});
+
 export const resetPasswordSchema = z
   .object({
     password: z

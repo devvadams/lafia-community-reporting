@@ -127,58 +127,77 @@ export function ReportForm() {
 
     if (!navigator.geolocation) {
       const unsupportedMsg =
-        "Geolocation is not supported by this browser. Close this dialog to tap the map and choose your ward from the 13 Lafia wards.";
+        "Phone / device location is not supported on this device. Close this dialog to tap the map and choose your ward from the 13 Lafia wards.";
       setLocationNotice(unsupportedMsg);
       setLocationDialogError(unsupportedMsg);
-      toast.error("Device location unavailable. Select manually on the map.");
+      toast.error("Phone / device location unavailable. Select manually on the map.");
       return;
     }
 
+    const onSuccess = (position: GeolocationPosition) => {
+      const lat = Number(position.coords.latitude.toFixed(6));
+      const lng = Number(position.coords.longitude.toFixed(6));
+      setLatitude(lat);
+      setLongitude(lng);
+      setAccuracyMeters(Math.round(position.coords.accuracy));
+      setLocationSource("browser_gps");
+      setLocating(false);
+      setLocationDialogOpen(false);
+      setLocationDialogError(null);
+
+      if (isWithinLafiaStudyBoundary(lat, lng)) {
+        applyCoordinateSuggestion(lat, lng);
+        const suggested = suggestNearestWard(lat, lng);
+        toast.success(
+          suggested
+            ? `Phone location captured. Suggested ward: ${suggested.label}.`
+            : "Phone location captured. Please select your ward from the list."
+        );
+      } else {
+        setLocationNotice(
+          "Your phone/device coordinates appear outside the approximate Lafia LGA study extent. Adjust the pin on the map or select your ward below."
+        );
+        toast.warning("Location appears outside the Lafia study extent.");
+      }
+    };
+
+    const onFinalError = (err: GeolocationPositionError) => {
+      setLocating(false);
+      const lowerErr = (err.message || "").toLowerCase();
+      const isSecureOriginErr =
+        lowerErr.includes("secure origin") ||
+        lowerErr.includes("only secure");
+
+      const msg = isSecureOriginErr
+        ? "This phone blocked live location because the site was opened over plain HTTP. Open the HTTPS address to enable phone/device location, or close this dialog to pick your location on the map."
+        : err.code === err.PERMISSION_DENIED
+          ? "Phone/device location permission was denied. Turn on Location Services on your phone and allow Location for this site, then retry (or close this dialog to place the pin on the map)."
+          : "Could not read your phone/device location right now. Turn on Location Services (GPS/Wi-Fi) on your phone and retry, or close this dialog to place the pin on the map.";
+      setLocationNotice(msg);
+      setLocationDialogError(msg);
+      toast.info("Turn on phone Location Services or tap the map.");
+    };
+
     setLocating(true);
+    // Try high-accuracy phone GPS first, then automatically fall back to
+    // network-assisted phone/device location (solves indoor Android timeouts).
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const lat = Number(position.coords.latitude.toFixed(6));
-        const lng = Number(position.coords.longitude.toFixed(6));
-        setLatitude(lat);
-        setLongitude(lng);
-        setAccuracyMeters(Math.round(position.coords.accuracy));
-        setLocationSource("browser_gps");
-        setLocating(false);
-        setLocationDialogOpen(false);
-        setLocationDialogError(null);
-
-        if (isWithinLafiaStudyBoundary(lat, lng)) {
-          applyCoordinateSuggestion(lat, lng);
-          const suggested = suggestNearestWard(lat, lng);
-          toast.success(
-            suggested
-              ? `Location captured. Suggested ward: ${suggested.label}.`
-              : "Location captured. Please select your ward from the list."
-          );
-        } else {
-          setLocationNotice(
-            "Your device coordinates appear outside the approximate Lafia LGA study extent. Adjust the pin on the map or select your ward below."
-          );
-          toast.warning("Location appears outside the Lafia study extent.");
-        }
-      },
+      onSuccess,
       (err) => {
-        setLocating(false);
-        const lowerErr = (err.message || "").toLowerCase();
-        const isSecureOriginErr =
-          lowerErr.includes("secure origin") ||
-          lowerErr.includes("only secure");
-
-        const msg = isSecureOriginErr
-          ? "This mobile browser blocked GPS because the site is loaded over plain HTTP. Open it over HTTPS (for example via npm run dev:https or an HTTPS tunnel) to enable live GPS, or close this dialog to pick your location on the map."
-          : err.code === err.PERMISSION_DENIED
-            ? "Location permission was denied. Enable Location in your browser site settings and device GPS, then tap Try device location again (or close this dialog to place the pin on the map)."
-            : "Could not read your device location right now. Ensure device GPS/Location Services are turned on and retry, or close this dialog to place the pin on the map.";
-        setLocationNotice(msg);
-        setLocationDialogError(msg);
-        toast.info("Check browser location permission or HTTPS settings.");
+        if (
+          err.code === err.POSITION_UNAVAILABLE ||
+          err.code === err.TIMEOUT
+        ) {
+          navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
+            enableHighAccuracy: false,
+            timeout: 15000,
+            maximumAge: 60000,
+          });
+          return;
+        }
+        onFinalError(err);
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
     );
   };
 
@@ -519,7 +538,7 @@ export function ReportForm() {
               ) : (
                 <Crosshair className="h-4 w-4" />
               )}
-              {locating ? "Getting location..." : "Use device location"}
+              {locating ? "Getting location..." : "Use phone / device location"}
             </button>
           </div>
 
@@ -614,7 +633,7 @@ export function ReportForm() {
                       <span className="text-[#64748B]">Capture source</span>
                       <span className="font-medium text-black">
                         {locationSource === "browser_gps"
-                          ? `Device GPS${accuracyMeters ? ` (±${accuracyMeters} m)` : ""}`
+                          ? `Phone / device location${accuracyMeters ? ` (±${accuracyMeters} m)` : ""}`
                           : "Manual map pin"}
                       </span>
                     </div>
@@ -637,7 +656,7 @@ export function ReportForm() {
                   <p className="mt-3 leading-relaxed text-[#64748B]">
                     No coordinates captured yet. Click{" "}
                     <strong className="font-medium text-black">
-                      Use device location
+                      Use phone / device location
                     </strong>{" "}
                     above or tap the map.
                   </p>
@@ -662,17 +681,13 @@ export function ReportForm() {
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-            {/* Category & Description */}
-            <div className="space-y-7 lg:col-span-7">
+          <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+            {/* Category Dropdown & Description */}
+            <div className="space-y-6 lg:col-span-7">
               <div
                 ref={categorySectionRef}
-                role="radiogroup"
-                aria-required="true"
-                aria-invalid={Boolean(categoryError)}
-                aria-labelledby="category-label"
                 className={cn(
-                  "rounded-2xl transition-all",
+                  "rounded-xl transition-all",
                   categoryError
                     ? "border border-[#E00000] bg-[#FDECEC]/30 p-4"
                     : ""
@@ -680,7 +695,7 @@ export function ReportForm() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <label
-                    id="category-label"
+                    htmlFor="category"
                     className="block text-sm font-semibold text-black"
                   >
                     Problem category{" "}
@@ -692,45 +707,47 @@ export function ReportForm() {
                     Required
                   </span>
                 </div>
-                <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {CATEGORY_OPTIONS.map((key) => {
-                    const meta = CATEGORY_META[key];
-                    const selected = category === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => {
-                          setCategory(key);
-                          setCategoryError(null);
-                        }}
-                        className={cn(
-                          "flex flex-col items-start rounded-xl border p-4 sm:p-5 text-left transition-all",
-                          selected
-                            ? "border-[#2391FF] bg-[#EBF5FF]/60 ring-1 ring-[#2391FF]"
-                            : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:bg-[#F6F8FB]"
-                        )}
-                      >
-                        <span className="flex items-center gap-2 text-sm font-medium text-black">
-                          <span
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: meta.color }}
-                          />
-                          {meta.label}
-                        </span>
-                        <span className="mt-2 text-xs leading-relaxed text-[#64748B]">
-                          {meta.description}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+
+                <select
+                  id="category"
+                  name="category"
+                  required
+                  value={category}
+                  aria-invalid={Boolean(categoryError)}
+                  onChange={(e) => {
+                    setCategory(e.target.value as ReportCategory | "");
+                    setCategoryError(null);
+                  }}
+                  className="mt-2.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-black transition-colors focus:border-[#2391FF] focus:outline-none"
+                >
+                  <option value="">Select a problem category...</option>
+                  {CATEGORY_OPTIONS.map((key) => (
+                    <option key={key} value={key}>
+                      {CATEGORY_META[key].label}
+                    </option>
+                  ))}
+                </select>
+
+                {category ? (
+                  <p className="mt-2 flex items-start gap-2 text-xs leading-relaxed text-[#475569]">
+                    <span
+                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: CATEGORY_META[category].color }}
+                      aria-hidden="true"
+                    />
+                    <span>{CATEGORY_META[category].description}</span>
+                  </p>
+                ) : (
+                  <p className="mt-2 text-xs text-[#64748B]">
+                    Choose from Infrastructure, Flooding, Security, or Public
+                    Health.
+                  </p>
+                )}
+
                 {categoryError && (
                   <p
                     role="alert"
-                    className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#E00000]"
+                    className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[#E00000]"
                   >
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                     {categoryError}
@@ -739,12 +756,15 @@ export function ReportForm() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="description"
-                    className="text-sm font-semibold text-black"
+                    className="block text-sm font-semibold text-black"
                   >
-                    Description
+                    Description{" "}
+                    <span className="text-[#E00000]" aria-hidden="true">
+                      *
+                    </span>
                   </label>
                   <span className="text-xs tabular-nums text-[#64748B]">
                     {description.length}/1500
@@ -752,20 +772,20 @@ export function ReportForm() {
                 </div>
                 <textarea
                   id="description"
-                  rows={5}
+                  rows={6}
                   maxLength={1500}
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe what you observed, exact street or landmark nearby, and how long it has been present (minimum 15 characters)."
-                  className="mt-3 w-full resize-y rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 text-sm leading-relaxed text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+                  className="mt-2.5 w-full resize-y rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm leading-relaxed text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Camera Capture OR File Upload */}
             <div className="lg:col-span-5">
-              <div className="h-full rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5 sm:p-6">
+              <div className="rounded-2xl border border-[#E2E8F0] bg-[#F6F8FB] p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-black">
                     Photograph (optional)

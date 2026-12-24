@@ -34,6 +34,17 @@ export async function POST(req: NextRequest) {
       password,
     });
     if (error || !data.user) {
+      const msg = (error?.message ?? "").toLowerCase();
+      if (msg.includes("email not confirmed")) {
+        return NextResponse.json(
+          {
+            error:
+              "Please confirm your email address before signing in. Check your inbox or resend the verification link below.",
+            needsConfirmation: true,
+          },
+          { status: 403 }
+        );
+      }
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
@@ -46,16 +57,24 @@ export async function POST(req: NextRequest) {
       .eq("id", data.user.id)
       .single();
 
+    if (!profile) {
+      return NextResponse.json(
+        {
+          error:
+            "Your account profile is still initializing. Please try signing in again.",
+        },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({
-      user: profile
-        ? {
-            id: profile.id,
-            email: profile.email,
-            displayName: profile.display_name,
-            role: profile.role,
-            createdAt: profile.created_at,
-          }
-        : null,
+      user: {
+        id: profile.id,
+        email: profile.email,
+        displayName: profile.display_name,
+        role: profile.role,
+        createdAt: profile.created_at,
+      },
     });
   }
 

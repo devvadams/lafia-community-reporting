@@ -11,28 +11,87 @@ import { PageMotion } from "./BrandAndMotion";
 export function AuthForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialTab =
-    searchParams.get("tab") === "register" ? "register" : "login";
+  const rawTab = searchParams.get("tab");
+  const initialTab: "login" | "register" | "forgot" =
+    rawTab === "register"
+      ? "register"
+      : rawTab === "forgot"
+        ? "forgot"
+        : "login";
   const nextPath = searchParams.get("next");
   const callbackError = searchParams.get("error");
 
   const { setUser, mode } = useAuth();
-  const [tab, setTab] = useState<"login" | "register">(initialTab);
+  const [tab, setTab] = useState<"login" | "register" | "forgot">(initialTab);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [needsResend, setNeedsResend] = useState(false);
   const [error, setError] = useState<string | null>(callbackError);
   const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
   const [demoOpen, setDemoOpen] = useState(false);
 
+  const handleResendConfirmation = async () => {
+    if (!email.trim()) {
+      setError("Enter your email address first so we can resend the link.");
+      return;
+    }
+    setResending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/resend-confirmation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Could not resend confirmation email.");
+        toast.error(data.error ?? "Could not resend confirmation email.");
+        return;
+      }
+      setConfirmationNotice(
+        data.message ??
+          "If that account is pending confirmation, a fresh verification link has been sent."
+      );
+      toast.success("Verification email requested.");
+    } catch {
+      setError("Network error while requesting verification email.");
+    } finally {
+      setResending(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    setConfirmationNotice(null);
     setSubmitting(true);
 
     try {
+      if (tab === "forgot") {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(data.error ?? "Could not send password reset email.");
+          toast.error(data.error ?? "Password reset request failed.");
+          return;
+        }
+        setConfirmationNotice(
+          data.message ??
+            "If an account exists for that email address, a password reset link has been sent."
+        );
+        toast.success("Password reset email requested.");
+        return;
+      }
+
       const endpoint =
         tab === "register" ? "/api/auth/register" : "/api/auth/login";
       const payload =
@@ -48,12 +107,16 @@ export function AuthForm() {
 
       const data = await res.json();
       if (!res.ok) {
+        if (data.needsConfirmation) {
+          setNeedsResend(true);
+        }
         setError(data.error ?? "Authentication failed. Please check your details.");
         toast.error(data.error ?? "Authentication failed.");
         return;
       }
 
       if (data.requiresEmailConfirmation) {
+        setNeedsResend(true);
         setConfirmationNotice(
           `Account created! We sent a confirmation link to ${email}. Confirm your email, then sign in.`
         );
@@ -111,54 +174,64 @@ export function AuthForm() {
     <PageMotion className="mx-auto max-w-md px-4 py-12 sm:py-20">
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl">
-          {tab === "login" ? "Sign in to continue" : "Create your account"}
+          {tab === "login"
+            ? "Sign in to continue"
+            : tab === "register"
+              ? "Create your account"
+              : "Reset your password"}
         </h1>
         <p className="mt-2 text-sm text-[#475569]">
           {tab === "login"
             ? "Access your submitted reports or administrative workspace."
-            : "Register with your email address to submit and track reports."}
+            : tab === "register"
+              ? "Register with your email address to submit and track reports."
+              : "Enter your account email and we will send a password reset link."}
         </p>
       </div>
 
       <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
         {/* Clean segmented tab toggle */}
-        <div
-          className="mb-6 grid grid-cols-2 rounded-xl bg-[#F6F8FB] p-1"
-          role="tablist"
-          aria-label="Authentication mode"
-        >
-          {(["login", "register"] as const).map((item) => {
-            const active = tab === item;
-            return (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setTab(item);
-                  setError(null);
-                }}
-                className="relative rounded-lg py-2.5 text-sm font-medium transition-colors"
-              >
-                {active && (
-                  <motion.span
-                    layoutId="auth-tab-pill"
-                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                    className="absolute inset-0 rounded-lg bg-white border border-[#E2E8F0]"
-                  />
-                )}
-                <span
-                  className={
-                    active ? "relative text-black" : "relative text-[#64748B]"
-                  }
+        {tab !== "forgot" && (
+          <div
+            className="mb-6 grid grid-cols-2 rounded-xl bg-[#F6F8FB] p-1"
+            role="tablist"
+            aria-label="Authentication mode"
+          >
+            {(["login", "register"] as const).map((item) => {
+              const active = tab === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setTab(item);
+                    setError(null);
+                    setConfirmationNotice(null);
+                    setNeedsResend(false);
+                  }}
+                  className="relative rounded-lg py-2.5 text-sm font-medium transition-colors"
                 >
-                  {item === "login" ? "Sign in" : "Register"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {active && (
+                    <motion.span
+                      layoutId="auth-tab-pill"
+                      transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-white border border-[#E2E8F0]"
+                    />
+                  )}
+                  <span
+                    className={
+                      active ? "relative text-black" : "relative text-[#64748B]"
+                    }
+                  >
+                    {item === "login" ? "Sign in" : "Register"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <AnimatePresence initial={false}>
@@ -211,43 +284,60 @@ export function AuthForm() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-sm font-medium text-black"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={tab === "register" ? 8 : 1}
-                autoComplete={
-                  tab === "register" ? "new-password" : "current-password"
-                }
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={
-                  tab === "register" ? "Minimum 8 characters" : "Enter password"
-                }
-                className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 pr-11 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-black"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
+          {tab !== "forgot" && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-black"
+                >
+                  Password
+                </label>
+                {tab === "login" && mode === "supabase" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTab("forgot");
+                      setError(null);
+                      setConfirmationNotice(null);
+                    }}
+                    className="text-xs font-medium text-[#2391FF] hover:underline"
+                  >
+                    Forgot password?
+                  </button>
                 )}
-              </button>
+              </div>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={tab === "register" ? 8 : 1}
+                  autoComplete={
+                    tab === "register" ? "new-password" : "current-password"
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={
+                    tab === "register" ? "Minimum 8 characters" : "Enter password"
+                  }
+                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 pr-11 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-black"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {confirmationNotice && (
             <div
@@ -267,14 +357,44 @@ export function AuthForm() {
             </div>
           )}
 
+          {needsResend && tab === "login" && mode === "supabase" && (
+            <button
+              type="button"
+              disabled={resending}
+              onClick={handleResendConfirmation}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F6F8FB] px-4 py-2.5 text-xs font-medium text-[#0F6FE0] transition-colors hover:border-[#2391FF] disabled:opacity-60"
+            >
+              {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Resend confirmation email
+            </button>
+          )}
+
           <button
             type="submit"
             disabled={submitting}
             className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {tab === "login" ? "Sign in" : "Create account"}
+            {tab === "login"
+              ? "Sign in"
+              : tab === "register"
+                ? "Create account"
+                : "Send reset link"}
           </button>
+
+          {tab === "forgot" && (
+            <button
+              type="button"
+              onClick={() => {
+                setTab("login");
+                setError(null);
+                setConfirmationNotice(null);
+              }}
+              className="w-full pt-1 text-center text-xs font-medium text-[#475569] hover:text-black"
+            >
+              Back to sign in
+            </button>
+          )}
         </form>
 
         <p className="mt-5 text-center text-xs leading-relaxed text-[#64748B]">

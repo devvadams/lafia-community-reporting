@@ -26,6 +26,23 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password."),
 });
 
+export const emailOnlySchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address."),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .max(128, "Password is too long."),
+    confirmPassword: z.string().min(1, "Confirm your new password."),
+  })
+  .refine((val) => val.password === val.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
+
 import { isValidCoordinatePair } from "./geo";
 
 const VALID_WARD_IDS = LAFIA_WARDS.map((w) => w.id) as [string, ...string[]];

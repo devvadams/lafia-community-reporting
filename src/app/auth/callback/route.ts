@@ -20,7 +20,10 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const safeNext = sanitizeNextPath(searchParams.get("next"));
+  const rawNext =
+    searchParams.get("next") ??
+    (type === "recovery" ? "/auth/reset-password" : null);
+  const safeNext = sanitizeNextPath(rawNext);
 
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || origin;

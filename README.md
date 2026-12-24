@@ -38,13 +38,18 @@ The local store seeds 19 **controlled spatial test records** across Lafia Metrop
    - `supabase/migrations/0001_initial_schema.sql`
    - `supabase/migrations/0002_storage_and_rpc.sql`
    - `supabase/migrations/0003_wards_and_audit_fixes.sql`
+   - `supabase/migrations/0004_revoke_trigger_rpc_execute.sql`
 3. In **Supabase Dashboard → Authentication → URL Configuration**, add your site URL and redirect URLs:
-   - Site URL: `https://your-app.vercel.app` (or `http://localhost:3000` for local testing)
-   - Redirect URLs: `https://your-app.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`
+   - Site URL: `https://lafia-community-reporting.vercel.app` (or `http://localhost:3000` for local testing)
+   - Redirect URLs:
+     - `https://lafia-community-reporting.vercel.app/auth/callback`
+     - `https://lafia-community-reporting.vercel.app/auth/callback/**`
+     - `http://localhost:3000/auth/callback`
+     - `http://localhost:3000/auth/callback/**`
 4. Copy `.env.example` to `.env.local` (and add the same variables in Vercel Project Settings → Environment Variables):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also accepted as a fallback)
-   - `NEXT_PUBLIC_SITE_URL` (your deployed HTTPS URL, e.g. `https://your-app.vercel.app`)
+   - `NEXT_PUBLIC_SITE_URL` (`https://lafia-community-reporting.vercel.app`)
 5. Register your admin account through `/auth`, then promote it directly in the Supabase SQL Editor:
    ```sql
    update public.profiles set role = 'admin' where email = 'you@example.com';

@@ -12,10 +12,10 @@ export const LAFIA_CENTER: [number, number] = [8.4966, 8.5167];
 export const LAFIA_DEFAULT_ZOOM = 13;
 
 export const LAFIA_STUDY_BOUNDS = {
-  minLat: 8.32,
-  maxLat: 8.70,
-  minLng: 8.32,
-  maxLng: 8.76,
+  minLat: 8.28,
+  maxLat: 8.80,
+  minLng: 8.28,
+  maxLng: 8.95,
   label: "Approximate Lafia LGA study extent (prototype bounding box)",
 } as const;
 

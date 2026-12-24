@@ -23,7 +23,7 @@ import {
   type LocationSource,
   type WardSource,
 } from "@/lib/types";
-import { isWithinLafiaStudyBoundary } from "@/lib/geo";
+import { LAFIA_CENTER, isWithinLafiaStudyBoundary } from "@/lib/geo";
 import { LAFIA_WARDS, getWardById, suggestNearestWard } from "@/lib/wards";
 import { validateImageFile } from "@/lib/validation";
 import { cn, formatCoordinates } from "@/lib/utils";
@@ -137,25 +137,47 @@ export function ReportForm() {
     const onSuccess = (position: GeolocationPosition) => {
       const lat = Number(position.coords.latitude.toFixed(6));
       const lng = Number(position.coords.longitude.toFixed(6));
-      setLatitude(lat);
-      setLongitude(lng);
-      setAccuracyMeters(Math.round(position.coords.accuracy));
-      setLocationSource("browser_gps");
+      const accuracy = Math.round(position.coords.accuracy);
       setLocating(false);
       setLocationDialogOpen(false);
       setLocationDialogError(null);
 
       if (isWithinLafiaStudyBoundary(lat, lng)) {
+        setLatitude(lat);
+        setLongitude(lng);
+        setAccuracyMeters(accuracy);
+        setLocationSource("browser_gps");
         applyCoordinateSuggestion(lat, lng);
         const suggested = suggestNearestWard(lat, lng);
+        if (accuracy > 2000) {
+          const km = (accuracy / 1000).toFixed(1);
+          setLocationNotice(
+            `Approximate network location captured (±${km} km). Drag the pin or tap the map to fine-tune the exact spot.`
+          );
+        }
         toast.success(
           suggested
-            ? `Phone location captured. Suggested ward: ${suggested.label}.`
-            : "Phone location captured. Please select your ward from the list."
+            ? `Location captured. Suggested ward: ${suggested.label}.`
+            : "Location captured. Please select your ward from the list."
+        );
+      } else if (accuracy > 2000) {
+        // Common on desktop/laptop localhost and indoor cell-tower lookups:
+        // the ISP gateway often resolves to another city (e.g. Abuja/Jos/Keffi).
+        // Do NOT overwrite the Lafia map view with an inaccurate IP estimate.
+        const km = (accuracy / 1000).toFixed(1);
+        setLocationNotice(
+          `Your device returned a low-accuracy network/ISP estimate (±${km} km) outside Lafia — common on laptops or indoors without GPS. The map stays centred on Lafia: select your ward below or tap your exact location on the map.`
+        );
+        toast.warning(
+          "Low-accuracy network estimate detected. Pick your ward or tap the map in Lafia."
         );
       } else {
+        setLatitude(lat);
+        setLongitude(lng);
+        setAccuracyMeters(accuracy);
+        setLocationSource("browser_gps");
         setLocationNotice(
-          "Your phone/device coordinates appear outside the approximate Lafia LGA study extent. Adjust the pin on the map or select your ward below."
+          "Your GPS coordinates fall outside the approximate Lafia LGA study extent. Select your ward below to recenter in Lafia, or tap/drag the pin to the exact location."
         );
         toast.warning("Location appears outside the Lafia study extent.");
       }
@@ -214,18 +236,32 @@ export function ReportForm() {
     setWardId(nextWardId);
     setWardSource(nextWardId ? "resident_selected" : "unassigned");
 
-    // If no coordinates are set yet, gently place the pin at the ward's
-    // approximate reference center so residents can fine-tune on the map.
+    // If no coordinates are set yet — or the previous pin was outside Lafia —
+    // gently place the pin at the ward's approximate reference center so
+    // residents can fine-tune on the map.
     const ward = getWardById(nextWardId);
-    if (ward && !hasCoords) {
+    if (ward && (!hasCoords || withinBoundary === false)) {
       setLatitude(ward.approxLat);
       setLongitude(ward.approxLng);
       setLocationSource("manual_map");
       setAccuracyMeters(null);
       setLocationNotice(
-        `Map centred on the approximate area of ${ward.label}. Drag the pin or tap Use device location for exact coordinates.`
+        `Map centred on the approximate area of ${ward.label}. Drag the pin or tap Use phone / device location for exact coordinates.`
       );
     }
+  };
+
+  const handleRecenterLafia = () => {
+    const targetWard = getWardById(wardId);
+    setLatitude(targetWard ? targetWard.approxLat : LAFIA_CENTER[0]);
+    setLongitude(targetWard ? targetWard.approxLng : LAFIA_CENTER[1]);
+    setLocationSource("manual_map");
+    setAccuracyMeters(null);
+    setLocationNotice(
+      targetWard
+        ? `Pin recentered on the approximate area of ${targetWard.label}. Tap or drag to adjust.`
+        : "Pin recentered on central Lafia. Tap or drag to pick your exact location."
+    );
   };
 
   const applyCapturedPhoto = (file: File, method: "camera" | "upload") => {
@@ -558,11 +594,22 @@ export function ReportForm() {
                 onSelect={handleMapSelect}
                 heightClass="h-[340px] sm:h-[380px]"
               />
-              <p className="mt-2.5 text-xs text-[#64748B]">
-                Tap anywhere on the map or drag the pin to adjust the location.
-                The dashed blue box shows the approximate Lafia LGA study
-                extent.
-              </p>
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+                <p>
+                  Tap anywhere on the map or drag the pin to adjust the
+                  location. The dashed blue box shows the approximate Lafia LGA
+                  study extent.
+                </p>
+                {withinBoundary === false && (
+                  <button
+                    type="button"
+                    onClick={handleRecenterLafia}
+                    className="shrink-0 font-medium text-[#2391FF] hover:underline"
+                  >
+                    Recenter on Lafia
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Ward dropdown + captured coordinates summary */}

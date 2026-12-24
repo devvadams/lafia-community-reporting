@@ -53,8 +53,8 @@ export const LAFIA_WARDS: LafiaWard[] = [
     number: "05",
     name: "Assakio",
     label: "Assakio (Ward 05)",
-    approxLat: 8.5870,
-    approxLng: 8.7040,
+    approxLat: 8.5841,
+    approxLng: 8.8538,
   },
   {
     id: "ward-06",
@@ -139,7 +139,7 @@ export function getWardById(wardId: string | null | undefined): LafiaWard | null
 export function suggestNearestWard(
   lat: number,
   lng: number,
-  maxDistanceMeters = 8000
+  maxDistanceMeters = 12000
 ): LafiaWard | null {
   let closest: LafiaWard | null = null;
   let minDist = Infinity;

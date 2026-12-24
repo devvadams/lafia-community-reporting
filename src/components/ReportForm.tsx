@@ -43,6 +43,7 @@ const LocationPickerMap = dynamic(() => import("./LocationPickerMap"), {
 interface SubmissionReceipt {
   referenceCode: string;
   wardLabel: string | null;
+  addressLabel: string | null;
   withinStudyBoundary: boolean;
 }
 
@@ -69,6 +70,47 @@ export function ReportForm() {
   }, []);
   const [wardId, setWardId] = useState<string>("");
   const [wardSource, setWardSource] = useState<WardSource>("unassigned");
+  const [addressLabel, setAddressLabel] = useState<string | null>(null);
+  const [resolvingAddress, setResolvingAddress] = useState(false);
+
+  // Reverse-geocode coordinates to a human-readable street/area/town/state label
+  useEffect(() => {
+    if (latitude === null || longitude === null) {
+      setAddressLabel(null);
+      setResolvingAddress(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setResolvingAddress(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/geocode/reverse?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) {
+          setAddressLabel(null);
+          return;
+        }
+        const data = (await res.json()) as { label?: string | null };
+        setAddressLabel(data.label?.trim() || null);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          setAddressLabel(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setResolvingAddress(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [latitude, longitude]);
 
   // Step 2: Report Details & Photo (Camera or Upload)
   const [category, setCategory] = useState<ReportCategory | "">("");
@@ -287,6 +329,8 @@ export function ReportForm() {
     setLocationDialogOpen(true);
     setWardId("");
     setWardSource("unassigned");
+    setAddressLabel(null);
+    setResolvingAddress(false);
     setCategory("");
     setCategoryError(null);
     setDescription("");
@@ -361,6 +405,7 @@ export function ReportForm() {
       setReceipt({
         referenceCode,
         wardLabel: selectedWard?.label ?? null,
+        addressLabel,
         withinStudyBoundary: Boolean(data.withinStudyBoundary),
       });
       if (data.warning) {
@@ -404,6 +449,11 @@ export function ReportForm() {
             {receipt.wardLabel && (
               <span className="block pt-1 text-xs font-medium text-[#475569]">
                 {receipt.wardLabel}
+              </span>
+            )}
+            {receipt.addressLabel && (
+              <span className="block text-xs leading-relaxed text-[#64748B]">
+                {receipt.addressLabel}
               </span>
             )}
           </div>
@@ -653,7 +703,27 @@ export function ReportForm() {
                 </div>
 
                 {hasCoords ? (
-                  <div className="mt-4 space-y-2.5">
+                  <div className="mt-4 space-y-3">
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F6F8FB] px-3.5 py-2.5">
+                      <span className="block text-[11px] font-medium text-[#64748B]">
+                        Detected location
+                      </span>
+                      <span className="mt-0.5 block text-xs font-medium leading-relaxed text-black">
+                        {resolvingAddress ? (
+                          <span className="inline-flex items-center gap-1.5 text-[#64748B]">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            Spelling out location name...
+                          </span>
+                        ) : addressLabel ? (
+                          addressLabel
+                        ) : selectedWard ? (
+                          `${selectedWard.label}, Lafia LGA, Nasarawa State, Nigeria`
+                        ) : (
+                          "Pin selected — see coordinates below"
+                        )}
+                      </span>
+                    </div>
+
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-[#64748B]">Coordinates</span>
                       <span className="font-semibold tabular-nums text-black">

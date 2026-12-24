@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Eye, EyeOff, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "./AuthProvider";
-import { PageMotion } from "./BrandAndMotion";
+import { PageMotion, SNAPPY_TAP } from "./BrandAndMotion";
 import { OtpVerificationDialog } from "./OtpVerificationDialog";
 
 export function AuthForm() {
@@ -413,8 +413,9 @@ export function AuthForm() {
             </button>
           )}
 
-          <button
+          <motion.button
             type="submit"
+            whileTap={SNAPPY_TAP}
             disabled={submitting}
             className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -424,7 +425,7 @@ export function AuthForm() {
               : tab === "register"
                 ? "Create account"
                 : "Send reset link"}
-          </button>
+          </motion.button>
 
           {tab === "forgot" && (
             <button

@@ -27,7 +27,7 @@ import { LAFIA_CENTER, isWithinLafiaStudyBoundary } from "@/lib/geo";
 import { LAFIA_WARDS, getWardById, suggestNearestWard } from "@/lib/wards";
 import { validateImageFile } from "@/lib/validation";
 import { cn, formatCoordinates } from "@/lib/utils";
-import { PageMotion } from "./BrandAndMotion";
+import { PageMotion, SNAPPY_TAP } from "./BrandAndMotion";
 import { LocationPermissionDialog } from "./LocationPermissionDialog";
 import { CameraCaptureModal } from "./CameraCaptureModal";
 
@@ -137,49 +137,32 @@ export function ReportForm() {
     const onSuccess = (position: GeolocationPosition) => {
       const lat = Number(position.coords.latitude.toFixed(6));
       const lng = Number(position.coords.longitude.toFixed(6));
-      const accuracy = Math.round(position.coords.accuracy);
+      const accuracy = Number.isFinite(position.coords.accuracy)
+        ? Math.round(position.coords.accuracy)
+        : null;
+
+      setLatitude(lat);
+      setLongitude(lng);
+      setAccuracyMeters(accuracy);
+      setLocationSource("browser_gps");
       setLocating(false);
       setLocationDialogOpen(false);
       setLocationDialogError(null);
+      setLocationNotice(null);
 
       if (isWithinLafiaStudyBoundary(lat, lng)) {
-        setLatitude(lat);
-        setLongitude(lng);
-        setAccuracyMeters(accuracy);
-        setLocationSource("browser_gps");
         applyCoordinateSuggestion(lat, lng);
         const suggested = suggestNearestWard(lat, lng);
-        if (accuracy > 5000) {
-          const km = (accuracy / 1000).toFixed(1);
-          setLocationNotice(
-            `Approximate network location captured (±${km} km). Drag the pin or tap the map to fine-tune the exact spot.`
-          );
-        }
         toast.success(
           suggested
             ? `Location captured. Suggested ward: ${suggested.label}.`
             : "Location captured. Please select your ward from the list."
         );
-      } else if (accuracy > 2000) {
-        // Common on desktop/laptop localhost and indoor cell-tower lookups:
-        // the ISP gateway often resolves to another city (e.g. Abuja/Jos/Keffi).
-        // Do NOT overwrite the Lafia map view with an inaccurate IP estimate.
-        const km = (accuracy / 1000).toFixed(1);
-        setLocationNotice(
-          `Your device returned a low-accuracy network/ISP estimate (±${km} km) outside Lafia — common on laptops or indoors without GPS. The map stays centred on Lafia: select your ward below or tap your exact location on the map.`
-        );
-        toast.warning(
-          "Low-accuracy network estimate detected. Pick your ward or tap the map in Lafia."
-        );
       } else {
-        setLatitude(lat);
-        setLongitude(lng);
-        setAccuracyMeters(accuracy);
-        setLocationSource("browser_gps");
         setLocationNotice(
-          "Your GPS coordinates fall outside the approximate Lafia LGA study extent. Select your ward below to recenter in Lafia, or tap/drag the pin to the exact location."
+          "Your coordinates fall outside the approximate Lafia LGA study extent. Select your ward below or tap the map to adjust the pin."
         );
-        toast.warning("Location appears outside the Lafia study extent.");
+        toast.info("Coordinates captured — adjust pin if needed.");
       }
     };
 
@@ -219,7 +202,7 @@ export function ReportForm() {
         }
         onFinalError(err);
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
     );
   };
 
@@ -563,11 +546,12 @@ export function ReportForm() {
               </p>
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={SNAPPY_TAP}
               onClick={handleUseDeviceLocation}
               disabled={locating}
-              className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-xl bg-[#2391FF] px-6 py-3 text-sm font-medium text-white transition-all hover:bg-[#1A7FE6] active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-xl bg-[#2391FF] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:opacity-60"
             >
               {locating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -575,7 +559,7 @@ export function ReportForm() {
                 <Crosshair className="h-4 w-4" />
               )}
               {locating ? "Getting location..." : "Use phone / device location"}
-            </button>
+            </motion.button>
           </div>
 
           {locationNotice && (
@@ -877,23 +861,25 @@ export function ReportForm() {
                   </div>
                 ) : (
                   <div className="mt-5 space-y-3">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={SNAPPY_TAP}
                       onClick={() => setCameraOpen(true)}
                       className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#2391FF] bg-white px-5 py-4 text-sm font-medium text-[#2391FF] transition-colors hover:bg-[#2391FF] hover:text-white"
                     >
                       <Camera className="h-4 w-4" />
                       Capture with phone camera
-                    </button>
+                    </motion.button>
 
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={SNAPPY_TAP}
                       onClick={() => uploadInputRef.current?.click()}
                       className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-dashed border-[#CBD5E1] bg-white px-5 py-4 text-sm font-medium text-black transition-colors hover:border-[#2391FF] hover:text-[#2391FF]"
                     >
                       <Upload className="h-4 w-4" />
                       Upload photograph
-                    </button>
+                    </motion.button>
                   </div>
                 )}
 
@@ -917,14 +903,15 @@ export function ReportForm() {
               and{" "}
               <strong className="font-medium text-black">Submitted</strong>.
             </p>
-            <button
+            <motion.button
               type="submit"
+              whileTap={SNAPPY_TAP}
               disabled={submitting}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-8 py-3.5 text-sm font-medium text-white transition-all hover:bg-[#1A7FE6] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-8 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Submit report
-            </button>
+            </motion.button>
           </div>
         </section>
       </form>

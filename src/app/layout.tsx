@@ -7,7 +7,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { TopPageLoadBar } from "@/components/BrandAndMotion";
+import { TopPageLoadBar, MotionProvider } from "@/components/BrandAndMotion";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -147,26 +147,28 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <ThemeProvider>
-          <TopPageLoadBar />
-          <AuthProvider initialUser={user} initialMode={mode}>
-            <AppHeader />
-            <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-              {children}
-            </main>
-            <AppFooter />
-            <Toaster
-              position="top-right"
-              toastOptions={{
-                style: {
-                  fontFamily: "var(--font-poppins), Poppins, sans-serif",
-                  borderRadius: "12px",
-                  boxShadow: "0 12px 28px rgba(0, 0, 0, 0.14)",
-                },
-              }}
-              richColors
-              closeButton
-            />
-          </AuthProvider>
+          <MotionProvider>
+            <TopPageLoadBar />
+            <AuthProvider initialUser={user} initialMode={mode}>
+              <AppHeader />
+              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+                {children}
+              </main>
+              <AppFooter />
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  style: {
+                    fontFamily: "var(--font-poppins), Poppins, sans-serif",
+                    borderRadius: "12px",
+                    boxShadow: "0 12px 28px rgba(0, 0, 0, 0.14)",
+                  },
+                }}
+                richColors
+                closeButton
+              />
+            </AuthProvider>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

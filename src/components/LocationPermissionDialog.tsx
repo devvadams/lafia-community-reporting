@@ -52,10 +52,10 @@ export function LocationPermissionDialog({
 
           {/* Responsive modal: bottom sheet on mobile with safe-area padding, centered dialog on tablet/desktop */}
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[#E2E8F0] bg-white px-6 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-2xl sm:p-9"
           >
             {/* Mobile grab bar */}
@@ -132,11 +132,12 @@ export function LocationPermissionDialog({
             )}
 
             <div className="mt-7">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={onEnableLocation}
                 disabled={locating}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0F6FE0] px-6 py-3.5 text-sm font-medium text-white transition-all hover:bg-[#0B5CC0] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#0F6FE0] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#0B5CC0] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {locating ? (
                   <>
@@ -154,7 +155,7 @@ export function LocationPermissionDialog({
                       : "Use phone / device location"}
                   </>
                 )}
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         </div>

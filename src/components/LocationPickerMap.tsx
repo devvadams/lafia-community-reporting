@@ -121,7 +121,8 @@ export default function LocationPickerMap({
         markerRef.current.setLatLng(latlng);
       }
 
-      map.panTo(latlng, { animate: true, duration: 0.35 });
+      const targetZoom = Math.max(map.getZoom(), 14);
+      map.setView(latlng, targetZoom, { animate: true, duration: 0.2 });
     }
   }, [latitude, longitude, readonly]);
 

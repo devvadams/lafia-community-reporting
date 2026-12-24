@@ -1,7 +1,27 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import type { ReactNode } from "react";
+
+export const SNAPPY_TAP = { scale: 0.97 } as const;
+export const SNAPPY_SPRING = {
+  type: "spring" as const,
+  stiffness: 520,
+  damping: 32,
+  mass: 0.7,
+};
+
+/**
+ * Global Framer Motion configuration respecting user reduced-motion
+ * preferences while giving interactive controls snappy spring physics.
+ */
+export function MotionProvider({ children }: { children: ReactNode }) {
+  return (
+    <MotionConfig reducedMotion="user" transition={SNAPPY_SPRING}>
+      {children}
+    </MotionConfig>
+  );
+}
 
 export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
@@ -35,9 +55,9 @@ export function PageMotion({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}

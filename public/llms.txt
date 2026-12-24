@@ -1,0 +1,23 @@
+# Lafia Community Problem Reporting System
+
+> Responsive web-based prototype for structured community problem reporting with geolocation, administrative review, and descriptive hotspot mapping across the 13 wards of Lafia Local Government Area, Nasarawa State, Nigeria.
+
+## Primary Pages
+- `/` — Public overview of the system, reporting workflow, and four problem categories.
+- `/auth` — Email-based resident registration and sign-in.
+- `/report` — Authenticated 2-step community report submission (device GPS or manual map pin + 13 Lafia wards selector, required category, description, and optional live camera or file upload).
+- `/my-reports` — Authenticated resident view of submitted reports with filters and pagination.
+- `/admin` — Role-protected administrator dashboard for review decisions, operational status updates, duplicate inspection, filtering, pagination, PDF export, and Excel export.
+- `/admin/map` — Role-protected Leaflet interactive map and descriptive density heatmap built strictly from accepted (`valid`) reports.
+
+## Controlled Categories
+- `infrastructure` — Roads, drainage channels, bridges, culverts, streetlights, and public utilities.
+- `flooding` — Standing floodwater, blocked waterways, erosion, and stormwater overflow.
+- `security` — Non-emergency neighbourhood safety concerns, unlit corridors, and vandalism.
+- `public_health` — Open waste dumping, stagnant water, sanitation gaps, and blocked refuse sites.
+
+## Important Constraints
+- Not an emergency-response or government dispatch service.
+- Descriptive heatmap shows relative report concentration only, not verified prevalence or predictive risk.
+- Resident email addresses are excluded from map views and exported report lists.
+- Geolocation and live camera capture require a secure context (`https://` or `localhost`).

@@ -53,10 +53,26 @@ export async function middleware(request: NextRequest) {
     },
   });
 
+  const { pathname, search, searchParams } = request.nextUrl;
+
+  // Safety net: if Supabase ever falls back to the root URL (`/?code=...` or
+  // `/?token_hash=...`), route it through `/auth/callback` so the session
+  // exchange still completes cleanly.
+  if (
+    pathname === "/" &&
+    (searchParams.has("code") ||
+      (searchParams.has("token_hash") && searchParams.has("type")))
+  ) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    const callbackRedirect = NextResponse.redirect(callbackUrl);
+    callbackRedirect.headers.set("Cache-Control", "private, no-store");
+    return callbackRedirect;
+  }
+
   // Validate JWT signature/expiry and refresh expiring tokens (per Supabase SSR docs).
   const { data } = await supabase.auth.getClaims();
   const isAuthenticated = Boolean(data?.claims?.sub);
-  const { pathname, search } = request.nextUrl;
 
   if (!isAuthenticated && isProtectedPage(pathname)) {
     const redirectUrl = request.nextUrl.clone();

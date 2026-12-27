@@ -34,8 +34,12 @@ export async function POST(req: NextRequest) {
 
   const { email } = parsed.data;
   const requestOrigin = new URL(req.url).origin;
+  const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+  const prodVercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "");
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || requestOrigin;
+    envSiteUrl || (prodVercelHost ? `https://${prodVercelHost}` : requestOrigin);
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, Eye, EyeOff, ChevronDown } from "lucide-react";
@@ -36,6 +36,7 @@ export function AuthForm() {
   const [otpDialogOpen, setOtpDialogOpen] = useState(false);
   const [otpEmail, setOtpEmail] = useState("");
   const [demoOpen, setDemoOpen] = useState(false);
+  const passwordInputRef = useRef<HTMLInputElement | null>(null);
 
   const sendOtpCode = async (targetEmail: string): Promise<boolean> => {
     try {
@@ -142,6 +143,18 @@ export function AuthForm() {
 
       const data = await res.json();
       if (!res.ok) {
+        if (tab === "register" && (res.status === 409 || data.alreadyExists)) {
+          const msg =
+            data.error ??
+            "An account with this email address already exists. Please sign in instead.";
+          setTab("login");
+          setPassword("");
+          setError(null);
+          setConfirmationNotice(msg);
+          toast.info("Account already exists — redirected to Sign in.");
+          setTimeout(() => passwordInputRef.current?.focus(), 60);
+          return;
+        }
         if (data.needsConfirmation) {
           setNeedsResend(true);
         }
@@ -353,6 +366,7 @@ export function AuthForm() {
               </div>
               <div className="relative">
                 <input
+                  ref={passwordInputRef}
                   id="password"
                   type={showPassword ? "text" : "password"}
                   required

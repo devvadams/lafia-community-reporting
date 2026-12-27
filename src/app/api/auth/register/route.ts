@@ -48,7 +48,40 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
+      const msg = error.message.toLowerCase();
+      if (
+        error.code === "user_already_exists" ||
+        msg.includes("already registered") ||
+        msg.includes("already exists")
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "An account with this email address already exists. Please sign in instead.",
+            alreadyExists: true,
+          },
+          { status: 409 }
+        );
+      }
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    // When email confirmation is enabled, Supabase prevents account enumeration
+    // by returning an obfuscated user with an empty `identities` array instead
+    // of an error for already-confirmed emails.
+    if (
+      data.user &&
+      Array.isArray(data.user.identities) &&
+      data.user.identities.length === 0
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "An account with this email address already exists. Please sign in instead.",
+          alreadyExists: true,
+        },
+        { status: 409 }
+      );
     }
 
     return NextResponse.json(
@@ -71,7 +104,11 @@ export async function POST(req: NextRequest) {
   const store = readLocalStore();
   if (store.users.some((u) => u.email.toLowerCase() === email)) {
     return NextResponse.json(
-      { error: "An account with this email already exists." },
+      {
+        error:
+          "An account with this email address already exists. Please sign in instead.",
+        alreadyExists: true,
+      },
       { status: 409 }
     );
   }

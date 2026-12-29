@@ -23,25 +23,40 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function BrandMark({ className = "h-8 w-8" }: { className?: string }) {
+/**
+ * Custom civic shield + map-pin brand emblem in Civic Emerald.
+ */
+export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 36 36"
+      viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="9" fill="#2391FF" />
-      <circle cx="18" cy="16" r="7" stroke="#FFFFFF" strokeWidth="2.4" />
-      <circle cx="18" cy="16" r="2.6" fill="#30AFFF" stroke="#FFFFFF" strokeWidth="1.2" />
+      <defs>
+        <linearGradient
+          id="lafiaShieldGrad"
+          x1="4"
+          y1="3"
+          x2="36"
+          y2="37"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#059669" />
+          <stop offset="100%" stopColor="#047857" />
+        </linearGradient>
+      </defs>
       <path
-        d="M12.5 22.5L18 28.5L23.5 22.5"
-        stroke="#FFFFFF"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M20 3L6 8.6V18.8C6 27.6 12.1 34.4 20 37C27.9 34.4 34 27.6 34 18.8V8.6L20 3Z"
+        fill="url(#lafiaShieldGrad)"
       />
+      <path
+        d="M20 11.2C16.134 11.2 13 14.334 13 18.2C13 23.15 20 29.2 20 29.2C20 29.2 27 23.15 27 18.2C27 14.334 23.866 11.2 20 11.2Z"
+        fill="#FFFFFF"
+      />
+      <circle cx="20" cy="18.2" r="2.9" fill="#047857" />
     </svg>
   );
 }
@@ -71,7 +86,7 @@ export function TopPageLoadBar() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-transparent"
     >
-      <div className="page-load-bar h-full w-full bg-[#30AFFF]" />
+      <div className="page-load-bar h-full w-full bg-[#059669]" />
     </div>
   );
 }

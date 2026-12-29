@@ -282,7 +282,7 @@ export function OtpVerificationDialog({
                       cy="48"
                       r={RING_RADIUS}
                       fill="none"
-                      stroke="#2391FF"
+                      stroke="#059669"
                       strokeWidth="6"
                       strokeLinecap="round"
                       strokeDasharray={RING_CIRCUMFERENCE}
@@ -311,7 +311,7 @@ export function OtpVerificationDialog({
                 <button
                   type="button"
                   onClick={() => setPhase("enter_otp")}
-                  className="mt-6 text-xs font-medium text-[#2391FF] hover:underline"
+                  className="mt-6 text-xs font-semibold text-[#047857] hover:underline dark:text-emerald-400"
                 >
                   Enter code now
                 </button>
@@ -354,7 +354,7 @@ export function OtpVerificationDialog({
                       onChange={(e) => handleDigitChange(idx, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(idx, e)}
                       disabled={verifying}
-                      className="h-12 w-10 rounded-xl border border-[#E2E8F0] bg-[#F6F8FB] text-center text-lg font-semibold tabular-nums text-black transition-colors focus:border-[#2391FF] focus:bg-white focus:outline-none sm:h-13 sm:w-11"
+                      className="h-12 w-10 rounded-xl border border-slate-200 bg-slate-50 text-center text-lg font-semibold tabular-nums text-[#0F172A] transition-colors focus:border-[#059669] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50 dark:focus:border-emerald-400 dark:focus:bg-[#111827] sm:h-13 sm:w-11"
                     />
                   ))}
                 </div>
@@ -362,7 +362,7 @@ export function OtpVerificationDialog({
                 {notice && (
                   <p
                     role="status"
-                    className="mt-4 rounded-xl border border-[#93C5FD] bg-[#EBF5FF] px-3 py-2 text-xs font-medium text-[#0F6FE0]"
+                    className="mt-4 rounded-xl border border-emerald-200 bg-[#ECFDF5] px-3 py-2 text-xs font-medium text-[#047857] dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
                   >
                     {notice}
                   </p>
@@ -371,7 +371,7 @@ export function OtpVerificationDialog({
                 {error && (
                   <p
                     role="alert"
-                    className="mt-4 rounded-xl border border-[#FCA5A5] bg-[#FDECEC] px-3 py-2 text-xs font-medium text-[#E00000]"
+                    className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-[#BE123C] dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200"
                   >
                     {error}
                   </p>
@@ -381,7 +381,7 @@ export function OtpVerificationDialog({
                   type="button"
                   disabled={code.length !== CODE_LENGTH || verifying}
                   onClick={() => void submitCode(code)}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#059669] dark:hover:bg-[#047857]"
                 >
                   {verifying && <Loader2 className="h-4 w-4 animate-spin" />}
                   Verify &amp; continue
@@ -391,7 +391,7 @@ export function OtpVerificationDialog({
                   type="button"
                   disabled={cooldown > 0 || resending}
                   onClick={() => void handleResendClick()}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-xs font-medium text-[#475569] transition-colors hover:border-[#2391FF] hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-medium text-[#475569] transition-colors hover:border-[#059669] hover:text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:text-white"
                 >
                   {resending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -411,7 +411,7 @@ export function OtpVerificationDialog({
                   initial={{ scale: 0.7, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EBF5FF] text-[#2391FF]"
+                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#ECFDF5] text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300"
                 >
                   <Check className="h-10 w-10 stroke-[2.5]" aria-hidden="true" />
                 </motion.div>

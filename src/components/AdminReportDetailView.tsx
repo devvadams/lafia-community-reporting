@@ -10,6 +10,7 @@ import {
   MapPin,
   Clock,
   Check,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -258,17 +259,30 @@ export function AdminReportDetailView({ reportId }: { reportId: string }) {
           </section>
 
           <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-black">
                 Stored geographic location
               </h2>
-              <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#2391FF]">
-                <MapPin className="h-3.5 w-3.5" />
-                {formatCoordinates(
-                  report.location.latitude,
-                  report.location.longitude
-                )}
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums text-[#047857] dark:text-emerald-400">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatCoordinates(
+                    report.location.latitude,
+                    report.location.longitude
+                  )}
+                </span>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                    `${report.location.latitude},${report.location.longitude}`
+                  )}&travelmode=driving`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#047857] transition-colors hover:bg-emerald-100 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
+                >
+                  Open in Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             <div className="mt-4">

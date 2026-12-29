@@ -4,45 +4,54 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Core Palette (requested exact brand colors) */
-  --brand-azure: #30AFFF;
-  --brand-blue: #2391FF;
-  --brand-red: #E00000;
-  --brand-black: #000000;
-  --brand-white: #FFFFFF;
+  /* Civic-Tech SaaS Design System */
+  --civic-emerald: #059669;
+  --civic-emerald-strong: #047857;
+  --civic-emerald-soft: #ECFDF5;
+  --amber-bg: #FFFBEB;
+  --amber-text: #B45309;
+  --amber-border: #FDE68A;
 
   /* Light Mode Surfaces & Ink */
-  --surface-canvas: #FFFFFF;
+  --surface-canvas: #F8FAFC;
   --surface-elevated: #FFFFFF;
-  --surface-subtle: #F6F8FB;
-  --surface-muted: #EEF2F7;
+  --surface-subtle: #F1F5F9;
+  --surface-muted: #E2E8F0;
   --border-subtle: #E2E8F0;
   --border-strong: #CBD5E1;
-  --text-primary: #000000;
+  --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
 }
 
 .dark {
-  /* Dark Mode Surfaces & Ink (tailored to exact brand colors) */
-  --surface-canvas: #090D12;
-  --surface-elevated: #111722;
-  --surface-subtle: #161E2B;
-  --surface-muted: #1E293B;
-  --border-subtle: #243044;
+  /* Dark Mode Surfaces & Ink matched to Civic Emerald + Deep Slate */
+  --civic-emerald: #10B981;
+  --civic-emerald-strong: #059669;
+  --civic-emerald-soft: rgba(16, 185, 129, 0.14);
+  --amber-bg: rgba(245, 158, 11, 0.12);
+  --amber-text: #FCD34D;
+  --amber-border: rgba(245, 158, 11, 0.35);
+
+  --surface-canvas: #0B1120;
+  --surface-elevated: #111827;
+  --surface-subtle: #1E293B;
+  --surface-muted: #273549;
+  --border-subtle: #243247;
   --border-strong: #334155;
-  --text-primary: #FFFFFF;
+  --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --text-muted: #94A3B8;
 }
 
 @theme inline {
-  --color-azure: #30AFFF;
-  --color-civic: #2391FF;
-  --color-alert: #E00000;
-  --color-ink: #000000;
-  --color-paper: #FFFFFF;
-  --font-sans: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
+  --color-canvas: var(--surface-canvas);
+  --color-surface: var(--surface-elevated);
+  --color-ink: var(--text-primary);
+  --color-emerald-civic: #059669;
+  --color-emerald-strong: #047857;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -54,50 +63,62 @@ html {
 body {
   background-color: var(--surface-canvas);
   color: var(--text-primary);
-  font-family: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-/* Crisp focus rings using civic blue */
+h1, h2, h3, .font-display {
+  font-family: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+/* Crisp accessible focus ring */
 :focus-visible {
-  outline: 2px solid #2391FF;
+  outline: 2px solid #047857;
   outline-offset: 2px;
 }
 
-/* Subtle selection color */
+.dark :focus-visible {
+  outline-color: #34D399;
+}
+
+/* Selection highlight */
 ::selection {
-  background-color: rgba(48, 175, 255, 0.25);
+  background-color: rgba(5, 150, 105, 0.2);
   color: inherit;
 }
 
-/* WCAG AA contrast upgrades for primary buttons & small blue text (light mode) */
+/* WCAG AA contrast upgrades for legacy app buttons/links inside inner pages */
 .bg-\[\#2391FF\].text-white {
-  background-color: #0F6FE0;
+  background-color: #047857;
 }
 .bg-\[\#2391FF\].text-white:hover,
 .hover\:bg-\[\#1A7FE6\]:hover {
-  background-color: #0B5CC0;
+  background-color: #065F46;
 }
 .text-\[\#2391FF\] {
-  color: #0F6FE0;
+  color: #047857;
 }
 
-/* Automatic cohesive dark-mode theming for existing brand utility classes */
+/* Dark mode harmony for inner dashboard / form utility classes */
 .dark .bg-white {
-  background-color: #111722;
+  background-color: #111827;
+}
+.dark .bg-white\/80 {
+  background-color: rgba(11, 17, 32, 0.85);
 }
 .dark .bg-white\/95 {
-  background-color: rgba(9, 13, 18, 0.94);
+  background-color: rgba(11, 17, 32, 0.94);
 }
+.dark .bg-\[\#F8FAFC\],
 .dark .bg-\[\#F6F8FB\] {
-  background-color: #161E2B;
+  background-color: #0F172A;
 }
 .dark .bg-\[\#F6F8FB\]\/70:hover,
 .dark .hover\:bg-\[\#F6F8FB\]:hover {
-  background-color: #1C2636;
+  background-color: #1E293B;
 }
 .dark .bg-\[\#EEF2F7\] {
   background-color: #1E293B;
@@ -105,28 +126,28 @@ body {
 .dark .bg-\[\#EBF5FF\],
 .dark .bg-\[\#EBF5FF\]\/60,
 .dark .bg-\[\#EBF5FF\]\/50 {
-  background-color: rgba(35, 145, 255, 0.16);
+  background-color: rgba(16, 185, 129, 0.16);
 }
 .dark .bg-\[\#FDECEC\],
 .dark .bg-\[\#FDECEC\]\/60,
 .dark .bg-\[\#FDECEC\]\/30 {
-  background-color: rgba(224, 0, 0, 0.18);
+  background-color: rgba(225, 29, 72, 0.16);
 }
 .dark .border-\[\#E2E8F0\] {
-  border-color: #243044;
+  border-color: #243247;
 }
 .dark .border-\[\#CBD5E1\] {
   border-color: #334155;
 }
 .dark .border-\[\#FCA5A5\],
 .dark .border-\[\#FCA5A5\]\/60 {
-  border-color: rgba(255, 123, 123, 0.45);
+  border-color: rgba(251, 113, 133, 0.45);
 }
 .dark .divide-\[\#E2E8F0\] > :not(:last-child) {
-  border-color: #243044;
+  border-color: #243247;
 }
 .dark .text-black {
-  color: #FFFFFF;
+  color: #F8FAFC;
 }
 .dark .text-\[\#1E293B\],
 .dark .text-\[\#334155\] {
@@ -140,26 +161,26 @@ body {
   color: #94A3B8;
 }
 .dark .text-\[\#2391FF\] {
-  color: #66B8FF;
+  color: #34D399;
 }
 .dark .text-\[\#E00000\] {
-  color: #FF8A8A;
+  color: #FDA4AF;
 }
 .dark .hover\:text-black:hover {
   color: #FFFFFF;
 }
 .dark .hover\:border-black:hover {
-  border-color: #30AFFF;
+  border-color: #34D399;
 }
 .dark .placeholder\:text-\[\#94A3B8\]::placeholder {
   color: #94A3B8;
 }
 .dark .bg-\[\#2391FF\].text-white {
-  background-color: #0F6FE0;
+  background-color: #059669;
   color: #FFFFFF;
 }
 .dark .hover\:bg-\[\#2391FF\]:hover {
-  background-color: #0F6FE0;
+  background-color: #059669;
   color: #FFFFFF;
 }
 .dark input,
@@ -168,21 +189,26 @@ body {
   color-scheme: dark;
 }
 .dark .bg-black.text-white {
-  background-color: #FFFFFF;
-  color: #000000;
+  background-color: #F8FAFC;
+  color: #0F172A;
 }
 .dark .hover\:bg-\[\#1E293B\]:hover {
   background-color: #E2E8F0;
 }
 
-/* Keep light-mode contrast on badges while adapting cleanly in dark mode */
-.dark .badge-adaptive {
-  filter: brightness(1.08);
+/* Subtle dot-grid surface pattern for the hero mock hotspot map */
+.map-dot-grid {
+  background-image: radial-gradient(circle, rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
-/* Leaflet map container styling for clean typography & controls */
+.dark .map-dot-grid {
+  background-image: radial-gradient(circle, rgba(203, 213, 225, 0.12) 1px, transparent 1px);
+}
+
+/* Leaflet map container styling */
 .leaflet-container {
-  font-family: var(--font-poppins), "Poppins", system-ui, -apple-system, sans-serif !important;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif !important;
   background: #f1f5f9;
   z-index: 1;
 }
@@ -196,54 +222,54 @@ body {
 }
 
 .leaflet-control-zoom a {
-  color: #000000 !important;
+  color: #0F172A !important;
   border-color: #e2e8f0 !important;
   font-weight: 500;
 }
 
 .dark .leaflet-control-zoom a {
-  background-color: #111722 !important;
-  color: #FFFFFF !important;
-  border-color: #243044 !important;
+  background-color: #111827 !important;
+  color: #F8FAFC !important;
+  border-color: #243247 !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #f6f8fb !important;
-  color: #2391FF !important;
+  background-color: #f8fafc !important;
+  color: #047857 !important;
 }
 
 .dark .leaflet-control-zoom a:hover {
-  background-color: #1C2636 !important;
-  color: #30AFFF !important;
+  background-color: #1E293B !important;
+  color: #34D399 !important;
 }
 
 .leaflet-popup-content-wrapper {
   border-radius: 12px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
   border: 1px solid #e2e8f0;
   padding: 0 !important;
 }
 
 .dark .leaflet-popup-content-wrapper,
 .dark .leaflet-popup-tip {
-  background-color: #111722 !important;
-  border-color: #243044 !important;
-  color: #FFFFFF !important;
+  background-color: #111827 !important;
+  border-color: #243247 !important;
+  color: #F8FAFC !important;
 }
 
 .leaflet-popup-content {
   margin: 0 !important;
-  font-family: var(--font-poppins), "Poppins", system-ui, sans-serif !important;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif !important;
 }
 
 .lafia-popup-card {
   padding: 16px 18px;
   min-width: 240px;
   max-width: 280px;
-  color: #000000;
+  color: #0F172A;
 }
 .dark .lafia-popup-card {
-  color: #FFFFFF;
+  color: #F8FAFC;
 }
 .lafia-popup-top {
   display: flex;
@@ -306,15 +332,15 @@ body {
 }
 .dark .lafia-popup-footer {
   color: #94A3B8;
-  border-top-color: #243044;
+  border-top-color: #243247;
 }
 .lafia-popup-link {
-  color: #2391FF;
+  color: #047857;
   font-weight: 600;
   text-decoration: none;
 }
 .dark .lafia-popup-link {
-  color: #30AFFF;
+  color: #34D399;
 }
 
 /* Smooth page load progress bar animation */
@@ -326,7 +352,7 @@ body {
 
 .page-load-bar {
   transform-origin: left center;
-  animation: topProgress 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: topProgress 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Clean tabular figures for coordinates, dates, and counters */

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, LogOut, Sun, Moon } from "lucide-react";
+import { Menu, X, LogOut, Sun, Moon, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { BrandMark } from "./BrandAndMotion";
 import { useAuth } from "./AuthProvider";
@@ -54,55 +54,62 @@ export function AppHeader() {
     }
   };
 
+  const reportHref = user ? "/report" : "/auth?next=/report";
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B1120]/80">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2.5 shrink-0 focus-visible:rounded-md"
+          className="flex shrink-0 items-center gap-2.5 focus-visible:rounded-lg"
           onClick={() => setMobileOpen(false)}
         >
-          <BrandMark className="h-8 w-8" />
+          <BrandMark className="h-9 w-9 shrink-0" />
           <div className="leading-tight">
-            <span className="block text-[15px] font-semibold tracking-tight text-black">
+            <span className="font-display block text-[15px] font-extrabold tracking-tight text-[#0F172A] dark:text-slate-50">
               Lafia Civic Report
             </span>
-            <span className="hidden text-[11px] font-normal text-[#64748B] sm:block">
-              Community Reporting &amp; Mapping
+            <span className="hidden text-[11px] font-medium text-[#64748B] dark:text-slate-400 sm:block">
+              Lafia LGA &middot; Nasarawa State
             </span>
           </div>
         </Link>
 
-        {/* Desktop navigation */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-          {navItems.map((item) => {
-            const active = isActive(item);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "relative px-3.5 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "text-[#2391FF]"
-                    : "text-[#475569] hover:text-black"
-                )}
-              >
-                {item.label}
-                {active && (
-                  <motion.span
-                    layoutId="header-active-underline"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-x-3.5 -bottom-[17px] h-[2px] rounded-full bg-[#2391FF]"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Authenticated primary navigation */}
+        {navItems.length > 0 && (
+          <nav
+            className="hidden items-center gap-1 md:flex"
+            aria-label="Primary"
+          >
+            {navItems.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "relative px-3.5 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "text-[#047857] dark:text-emerald-400"
+                      : "text-[#475569] hover:text-[#0F172A] dark:text-slate-300 dark:hover:text-white"
+                  )}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="header-active-underline"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-x-3.5 -bottom-[17px] h-[2px] rounded-full bg-[#059669]"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
-        {/* Desktop right controls */}
-        <div className="hidden items-center gap-3 md:flex">
+        {/* Right-aligned controls */}
+        <div className="hidden items-center gap-2.5 md:flex">
           <button
             type="button"
             onClick={toggleTheme}
@@ -110,42 +117,51 @@ export function AppHeader() {
               theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
             }
             title={theme === "dark" ? "Light mode" : "Dark mode"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#475569] transition-colors hover:border-[#2391FF] hover:text-[#2391FF]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white/70 text-[#475569] transition-colors hover:border-slate-300 hover:text-[#0F172A] dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:border-emerald-500/50 dark:hover:text-emerald-300"
           >
             {theme === "dark" ? (
-              <Sun className="h-4 w-4" />
+              <Sun className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Moon className="h-4 w-4" />
+              <Moon className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
 
           {user ? (
             <>
-              <span className="max-w-[160px] truncate text-xs font-medium text-[#64748B]">
+              <span className="max-w-[160px] truncate px-1 text-xs font-medium text-[#475569] dark:text-slate-400">
                 {user.displayName}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#000000] transition-colors hover:border-[#000000] hover:bg-[#F6F8FB]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] transition-colors hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               >
-                <LogOut className="h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Sign out
               </button>
             </>
           ) : (
-            pathname !== "/auth" && (
+            <>
+              {pathname !== "/auth" && (
+                <Link
+                  href="/auth"
+                  className="rounded-lg px-3.5 py-2 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  Sign in
+                </Link>
+              )}
               <Link
-                href="/auth"
-                className="rounded-lg bg-[#2391FF] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6]"
+                href={reportHref}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#047857] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#065F46] dark:bg-[#059669] dark:hover:bg-[#047857]"
               >
-                Sign in
+                Submit a report
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-            )
+            </>
           )}
         </div>
 
-        {/* Mobile theme & menu buttons */}
+        {/* Mobile theme & menu controls */}
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
@@ -153,37 +169,41 @@ export function AppHeader() {
             aria-label={
               theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
             }
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] text-black"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-[#0F172A] dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100"
           >
             {theme === "dark" ? (
-              <Sun className="h-4 w-4" />
+              <Sun className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Moon className="h-4 w-4" />
+              <Moon className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] text-black"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-[#0F172A] dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-100"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Toggle navigation menu"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Mobile slide-down drawer */}
+      {/* Mobile slide-down navigation drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-[#E2E8F0] bg-white md:hidden"
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-[#0B1120] md:hidden"
           >
-            <div className="space-y-1 px-4 py-4">
+            <nav aria-label="Mobile" className="space-y-2 px-4 py-4">
               {navItems.map((item) => {
                 const active = isActive(item);
                 return (
@@ -194,8 +214,8 @@ export function AppHeader() {
                     className={cn(
                       "block rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors",
                       active
-                        ? "bg-[#EBF5FF] text-[#2391FF]"
-                        : "text-[#334155] hover:bg-[#F6F8FB]"
+                        ? "bg-emerald-50 text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300"
+                        : "text-[#475569] hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                     )}
                   >
                     {item.label}
@@ -203,34 +223,42 @@ export function AppHeader() {
                 );
               })}
 
-              <div className="pt-2">
-                {user ? (
-                  <div className="flex items-center justify-between border-t border-[#E2E8F0] pt-3">
-                    <span className="truncate pr-3 text-xs font-medium text-[#64748B]">
-                      {user.displayName}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-black"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign out
-                    </button>
-                  </div>
-                ) : (
-                  pathname !== "/auth" && (
+              {user ? (
+                <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800">
+                  <span className="truncate pr-3 text-xs font-medium text-[#475569] dark:text-slate-400">
+                    {user.displayName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0F172A] dark:border-slate-700 dark:text-slate-100"
+                  >
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 pt-1">
+                  <Link
+                    href={reportHref}
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#047857] px-4 py-2.5 text-sm font-semibold text-white"
+                  >
+                    Submit a report
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  {pathname !== "/auth" && (
                     <Link
                       href="/auth"
                       onClick={() => setMobileOpen(false)}
-                      className="block w-full rounded-lg bg-[#2391FF] px-4 py-2.5 text-center text-sm font-medium text-white"
+                      className="block w-full rounded-lg border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-[#0F172A] dark:border-slate-700 dark:text-slate-100"
                     >
                       Sign in
                     </Link>
-                  )
-                )}
-              </div>
-            </div>
+                  )}
+                </div>
+              )}
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>

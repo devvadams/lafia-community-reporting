@@ -32,7 +32,9 @@ export function AuthForm() {
   const [resending, setResending] = useState(false);
   const [needsResend, setNeedsResend] = useState(false);
   const [error, setError] = useState<string | null>(callbackError);
-  const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
+  const [confirmationNotice, setConfirmationNotice] = useState<string | null>(
+    null
+  );
   const [otpDialogOpen, setOtpDialogOpen] = useState(false);
   const [otpEmail, setOtpEmail] = useState("");
   const [demoOpen, setDemoOpen] = useState(false);
@@ -61,7 +63,7 @@ export function AuthForm() {
 
   const handleResendConfirmation = async () => {
     if (!email.trim()) {
-      setError("Enter your email address first so we can send the 6-digit code.");
+      setError("Enter your email address first so we can send the code.");
       return;
     }
     setResending(true);
@@ -158,7 +160,9 @@ export function AuthForm() {
         if (data.needsConfirmation) {
           setNeedsResend(true);
         }
-        setError(data.error ?? "Authentication failed. Please check your details.");
+        setError(
+          data.error ?? "Authentication failed. Please check your details."
+        );
         toast.error(data.error ?? "Authentication failed.");
         return;
       }
@@ -168,7 +172,7 @@ export function AuthForm() {
         setOtpEmail(email.trim().toLowerCase());
         setOtpDialogOpen(true);
         setConfirmationNotice(
-          `Approved — a 6-digit verification code was sent to ${email}. Enter it to finish signing in.`
+          `A 6-digit verification code was sent to ${email}. Enter it to finish signing in.`
         );
         toast.success("6-digit verification code sent.");
         setTab("login");
@@ -179,7 +183,7 @@ export function AuthForm() {
         setUser(data.user);
         toast.success(
           tab === "register"
-            ? "Account created. Welcome to Lafia Civic Report."
+            ? "Account created."
             : `Welcome back, ${data.user.displayName}.`
         );
 
@@ -221,7 +225,7 @@ export function AuthForm() {
   };
 
   return (
-    <PageMotion className="mx-auto max-w-md px-4 py-12 sm:py-20">
+    <PageMotion className="mx-auto max-w-md px-5 py-16 sm:py-24">
       <OtpVerificationDialog
         open={otpDialogOpen}
         email={otpEmail || email.trim().toLowerCase()}
@@ -229,28 +233,28 @@ export function AuthForm() {
         onVerified={handleOtpVerified}
         onResend={() => sendOtpCode(otpEmail || email.trim().toLowerCase())}
       />
-      <div className="mb-8 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-black sm:text-3xl">
+
+      <div className="mb-10 text-center">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-slate-50 sm:text-3xl">
           {tab === "login"
-            ? "Sign in to continue"
+            ? "Sign in"
             : tab === "register"
-              ? "Create your account"
-              : "Reset your password"}
+              ? "Create account"
+              : "Reset password"}
         </h1>
-        <p className="mt-2 text-sm text-[#475569]">
+        <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-slate-400">
           {tab === "login"
-            ? "Access your submitted reports or administrative workspace."
+            ? "Enter your email and password to continue."
             : tab === "register"
-              ? "Register with your email address to submit and track reports."
-              : "Enter your account email and we will send a password reset link."}
+              ? "Register as a resident to submit and track reports."
+              : "Enter your email to receive a password reset link."}
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
-        {/* Clean segmented tab toggle */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-800 dark:bg-[#111827] sm:p-9">
         {tab !== "forgot" && (
           <div
-            className="mb-6 grid grid-cols-2 rounded-xl bg-[#F6F8FB] p-1"
+            className="mb-7 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800/80"
             role="tablist"
             aria-label="Authentication mode"
           >
@@ -268,18 +272,20 @@ export function AuthForm() {
                     setConfirmationNotice(null);
                     setNeedsResend(false);
                   }}
-                  className="relative rounded-lg py-2.5 text-sm font-medium transition-colors"
+                  className="relative rounded-lg py-2.5 text-sm font-semibold transition-colors"
                 >
                   {active && (
                     <motion.span
                       layoutId="auth-tab-pill"
                       transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                      className="absolute inset-0 rounded-lg bg-white border border-[#E2E8F0]"
+                      className="absolute inset-0 rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-[#111827]"
                     />
                   )}
                   <span
                     className={
-                      active ? "relative text-black" : "relative text-[#64748B]"
+                      active
+                        ? "relative text-[#0F172A] dark:text-slate-50"
+                        : "relative text-[#64748B] dark:text-slate-400"
                     }
                   >
                     {item === "login" ? "Sign in" : "Register"}
@@ -290,7 +296,7 @@ export function AuthForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <AnimatePresence initial={false}>
             {tab === "register" && (
               <motion.div
@@ -303,7 +309,7 @@ export function AuthForm() {
                 <div className="pb-1">
                   <label
                     htmlFor="displayName"
-                    className="mb-1.5 block text-sm font-medium text-black"
+                    className="mb-2 block text-sm font-medium text-[#0F172A] dark:text-slate-100"
                   >
                     Full name
                   </label>
@@ -314,8 +320,8 @@ export function AuthForm() {
                     autoComplete="name"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g. Ibrahim Musa"
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+                    placeholder="Ibrahim Musa"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 transition-colors focus:border-[#059669] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-500"
                   />
                 </div>
               </motion.div>
@@ -325,7 +331,7 @@ export function AuthForm() {
           <div>
             <label
               htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-black"
+              className="mb-2 block text-sm font-medium text-[#0F172A] dark:text-slate-100"
             >
               Email address
             </label>
@@ -337,16 +343,16 @@ export function AuthForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 transition-colors focus:border-[#059669] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-500"
             />
           </div>
 
           {tab !== "forgot" && (
             <div>
-              <div className="mb-1.5 flex items-center justify-between">
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-black"
+                  className="block text-sm font-medium text-[#0F172A] dark:text-slate-100"
                 >
                   Password
                 </label>
@@ -358,7 +364,7 @@ export function AuthForm() {
                       setError(null);
                       setConfirmationNotice(null);
                     }}
-                    className="text-xs font-medium text-[#2391FF] hover:underline"
+                    className="text-xs font-medium text-[#047857] hover:underline dark:text-emerald-400"
                   >
                     Forgot password?
                   </button>
@@ -377,20 +383,22 @@ export function AuthForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={
-                    tab === "register" ? "Minimum 8 characters" : "Enter password"
+                    tab === "register"
+                      ? "At least 8 characters"
+                      : "Enter password"
                   }
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 pr-11 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-11 text-sm text-[#0F172A] placeholder:text-slate-400 transition-colors focus:border-[#059669] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-black"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-4 w-4" />
+                    <Eye className="h-4 w-4" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -400,7 +408,7 @@ export function AuthForm() {
           {confirmationNotice && (
             <div
               role="status"
-              className="rounded-xl border border-[#93C5FD] bg-[#EBF5FF] px-4 py-3 text-xs font-medium text-[#0F6FE0]"
+              className="rounded-xl border border-emerald-200 bg-[#ECFDF5] px-4 py-3 text-xs font-medium leading-relaxed text-[#047857] dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
             >
               {confirmationNotice}
             </div>
@@ -409,7 +417,7 @@ export function AuthForm() {
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-[#FCA5A5] bg-[#FDECEC] px-4 py-3 text-xs font-medium text-[#E00000]"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium leading-relaxed text-[#BE123C] dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200"
             >
               {error}
             </div>
@@ -420,10 +428,12 @@ export function AuthForm() {
               type="button"
               disabled={resending}
               onClick={handleResendConfirmation}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F6F8FB] px-4 py-2.5 text-xs font-medium text-[#0F6FE0] transition-colors hover:border-[#2391FF] disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-[#047857] transition-colors hover:border-[#059669] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-emerald-400"
             >
-              {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Enter / resend 6-digit OTP code
+              {resending && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              )}
+              Resend verification code
             </button>
           )}
 
@@ -431,9 +441,11 @@ export function AuthForm() {
             type="submit"
             whileTap={SNAPPY_TAP}
             disabled={submitting}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#065F46] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#059669] dark:hover:bg-[#047857]"
           >
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {submitting && (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            )}
             {tab === "login"
               ? "Sign in"
               : tab === "register"
@@ -449,31 +461,27 @@ export function AuthForm() {
                 setError(null);
                 setConfirmationNotice(null);
               }}
-              className="w-full pt-1 text-center text-xs font-medium text-[#475569] hover:text-black"
+              className="w-full pt-1 text-center text-xs font-medium text-[#475569] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white"
             >
               Back to sign in
             </button>
           )}
         </form>
 
-        <p className="mt-5 text-center text-xs leading-relaxed text-[#64748B]">
-          Self-registered accounts are assigned the resident role. Administrator
-          privileges are managed strictly on the server.
-        </p>
-
         {/* Discreet local prototype test helper */}
         {mode === "local" && (
-          <div className="mt-6 border-t border-[#E2E8F0] pt-4">
+          <div className="mt-7 border-t border-slate-200 pt-5 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setDemoOpen((prev) => !prev)}
-              className="flex w-full items-center justify-between text-xs font-medium text-[#475569] hover:text-black"
+              className="flex w-full items-center justify-between text-xs font-medium text-[#475569] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white"
             >
-              <span>Local prototype demo accounts</span>
+              <span>Demo accounts</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${
                   demoOpen ? "rotate-180" : ""
                 }`}
+                aria-hidden="true"
               />
             </button>
             <AnimatePresence>
@@ -484,27 +492,21 @@ export function AuthForm() {
                   exit={{ height: 0, opacity: 0 }}
                   className="overflow-hidden"
                 >
-                  <div className="mt-3 space-y-2 rounded-xl bg-[#F6F8FB] p-3 text-xs">
-                    <p className="text-[#64748B]">
-                      Supabase credentials are not set, so the app is running in
-                      persistent local prototype mode.
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => fillDemo("resident")}
-                        className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 font-medium text-black transition-colors hover:border-[#2391FF]"
-                      >
-                        Use Resident
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fillDemo("admin")}
-                        className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 font-medium text-black transition-colors hover:border-[#2391FF]"
-                      >
-                        Use Admin
-                      </button>
-                    </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/70">
+                    <button
+                      type="button"
+                      onClick={() => fillDemo("resident")}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-medium text-[#0F172A] transition-colors hover:border-[#059669] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    >
+                      Resident
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fillDemo("admin")}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-medium text-[#0F172A] transition-colors hover:border-[#059669] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    >
+                      Admin
+                    </button>
                   </div>
                 </motion.div>
               )}

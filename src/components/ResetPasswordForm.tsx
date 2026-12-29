@@ -70,7 +70,7 @@ export function ResetPasswordForm({ hasSession }: { hasSession: boolean }) {
           </p>
           <Link
             href="/auth?tab=forgot"
-            className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6]"
+            className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] dark:bg-[#059669] dark:hover:bg-[#047857]"
           >
             Request a new reset link
           </Link>
@@ -83,7 +83,7 @@ export function ResetPasswordForm({ hasSession }: { hasSession: boolean }) {
     return (
       <PageMotion className="mx-auto max-w-md px-4 py-16 sm:py-24">
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center sm:p-8">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#EBF5FF] text-[#2391FF]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ECFDF5] text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-xl font-semibold text-black">
@@ -127,7 +127,7 @@ export function ResetPasswordForm({ hasSession }: { hasSession: boolean }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 pr-11 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-11 text-sm text-[#0F172A] placeholder:text-slate-400 transition-colors focus:border-[#059669] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-500"
               />
               <button
                 type="button"
@@ -160,14 +160,14 @@ export function ResetPasswordForm({ hasSession }: { hasSession: boolean }) {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter your new password"
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-black placeholder:text-[#94A3B8] transition-colors focus:border-[#2391FF] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-slate-400 transition-colors focus:border-[#059669] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50 dark:placeholder:text-slate-500"
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-[#FCA5A5] bg-[#FDECEC] px-4 py-3 text-xs font-medium text-[#E00000]"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-[#BE123C] dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200"
             >
               {error}
             </div>
@@ -176,7 +176,7 @@ export function ResetPasswordForm({ hasSession }: { hasSession: boolean }) {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#059669] dark:hover:bg-[#047857]"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Update password

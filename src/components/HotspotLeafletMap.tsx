@@ -69,11 +69,11 @@ export default function HotspotLeafletMap({
     }).addTo(map);
 
     extentLayerRef.current = L.rectangle(LAFIA_STUDY_RECTANGLE, {
-      color: "#2391FF",
+      color: "#059669",
       weight: 1.5,
       dashArray: "6 6",
-      fillColor: "#30AFFF",
-      fillOpacity: 0.02,
+      fillColor: "#059669",
+      fillOpacity: 0.03,
       interactive: false,
     }).addTo(map);
 
@@ -127,9 +127,9 @@ export default function HotspotLeafletMap({
       maxZoom: 16,
       minOpacity: 0.35,
       gradient: {
-        0.25: "#30AFFF",
-        0.58: "#2391FF",
-        1.0: "#E00000",
+        0.25: "#06B6D4",
+        0.58: "#059669",
+        1.0: "#E11D48",
       },
     }) as unknown as L.Layer;
     layer.addTo(map);
@@ -168,6 +168,10 @@ export default function HotspotLeafletMap({
         ? `<div class="lafia-popup-ward">${escapeHtml(pt.administrativeAreaName)}</div>`
         : "";
 
+      const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+        `${pt.latitude},${pt.longitude}`
+      )}&travelmode=driving`;
+
       const popupHtml = `
         <div class="lafia-popup-card">
           <div class="lafia-popup-top">
@@ -182,7 +186,10 @@ export default function HotspotLeafletMap({
           </div>
           <div class="lafia-popup-footer">
             <span>${escapeHtml(formatDateShort(pt.submittedAt))}</span>
-            <a href="/admin/reports/${encodeURIComponent(pt.id)}" class="lafia-popup-link">Review →</a>
+            <span style="display:flex;align-items:center;gap:10px;">
+              <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" class="lafia-popup-link">Directions ↗</a>
+              <a href="/admin/reports/${encodeURIComponent(pt.id)}" class="lafia-popup-link">Review →</a>
+            </span>
           </div>
         </div>
       `;

@@ -168,7 +168,7 @@ export function ConfirmationSentDialog({
                       cy="48"
                       r={RING_RADIUS}
                       fill="none"
-                      stroke="#2391FF"
+                      stroke="#059669"
                       strokeWidth="6"
                       strokeLinecap="round"
                       strokeDasharray={RING_CIRCUMFERENCE}
@@ -200,7 +200,7 @@ export function ConfirmationSentDialog({
                   initial={{ scale: 0.78, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EBF5FF] text-[#2391FF]"
+                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ECFDF5] text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300"
                 >
                   <MailCheck className="h-8 w-8" aria-hidden="true" />
                 </motion.div>
@@ -223,7 +223,7 @@ export function ConfirmationSentDialog({
                 {notice && (
                   <p
                     role="status"
-                    className="mt-4 rounded-xl border border-[#93C5FD] bg-[#EBF5FF] px-3 py-2 text-xs font-medium text-[#0F6FE0]"
+                    className="mt-4 rounded-xl border border-emerald-200 bg-[#ECFDF5] px-3 py-2 text-xs font-medium text-[#047857] dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-300"
                   >
                     {notice}
                   </p>
@@ -232,7 +232,7 @@ export function ConfirmationSentDialog({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#2391FF] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6]"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] dark:bg-[#059669] dark:hover:bg-[#047857]"
                 >
                   Back to sign in
                 </button>
@@ -241,7 +241,7 @@ export function ConfirmationSentDialog({
                   type="button"
                   disabled={cooldown > 0 || resending}
                   onClick={() => void handleResendClick()}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-xs font-medium text-[#475569] transition-colors hover:border-[#2391FF] hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-medium text-[#475569] transition-colors hover:border-[#059669] hover:text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:text-white"
                 >
                   {resending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

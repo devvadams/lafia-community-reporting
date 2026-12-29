@@ -288,7 +288,7 @@ export function CameraCaptureModal({
 
               {starting && !capturedUrl && !error && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70 text-white">
-                  <Loader2 className="h-6 w-6 animate-spin text-[#30AFFF]" />
+                  <Loader2 className="h-6 w-6 animate-spin text-emerald-400" />
                   <span className="text-xs">Starting camera...</span>
                 </div>
               )}
@@ -308,7 +308,7 @@ export function CameraCaptureModal({
                   <button
                     type="button"
                     onClick={() => startCamera(facingMode)}
-                    className="mt-1 rounded-xl border border-[#334155] px-4 py-2 text-xs font-medium text-white hover:border-[#30AFFF]"
+                    className="mt-1 rounded-xl border border-slate-600 px-4 py-2 text-xs font-medium text-white hover:border-emerald-400"
                   >
                     Retry camera
                   </button>
@@ -333,7 +333,7 @@ export function CameraCaptureModal({
                   <button
                     type="button"
                     onClick={handleConfirm}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#2391FF] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#047857] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#065F46] dark:bg-[#059669] dark:hover:bg-[#047857]"
                   >
                     <Check className="h-4 w-4" />
                     Use photograph
@@ -360,7 +360,7 @@ export function CameraCaptureModal({
                     type="button"
                     onClick={handleTakePhoto}
                     disabled={starting || Boolean(error)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#2391FF] px-6 py-3 text-sm font-medium text-white transition-all hover:bg-[#1A7FE6] active:scale-[0.98] disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#047857] px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-[#065F46] active:scale-[0.98] disabled:opacity-50 dark:bg-[#059669] dark:hover:bg-[#047857]"
                   >
                     <Camera className="h-4 w-4" />
                     Capture photo

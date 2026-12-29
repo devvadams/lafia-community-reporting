@@ -601,12 +601,12 @@ export function ReportForm() {
               whileTap={SNAPPY_TAP}
               onClick={handleUseDeviceLocation}
               disabled={locating}
-              className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-xl bg-[#2391FF] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1A7FE6] disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#047857] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#065F46] disabled:opacity-60 dark:bg-[#059669] dark:hover:bg-[#047857]"
             >
               {locating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <Crosshair className="h-4 w-4" />
+                <Crosshair className="h-4 w-4" aria-hidden="true" />
               )}
               {locating ? "Getting location..." : "Use phone / device location"}
             </motion.button>

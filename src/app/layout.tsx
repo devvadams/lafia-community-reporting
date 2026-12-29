@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { getCurrentUser } from "@/lib/server/auth";
 import { getDataMode } from "@/lib/server/config";
@@ -10,10 +10,17 @@ import { AppFooter } from "@/components/AppFooter";
 import { TopPageLoadBar, MotionProvider } from "@/components/BrandAndMotion";
 import "./globals.css";
 
-const poppins = Poppins({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
+  weight: ["600", "700", "800"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -26,8 +33,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#090D12" },
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1120" },
   ],
 };
 
@@ -39,11 +46,14 @@ export const metadata: Metadata = {
     template: "%s | Lafia Civic Report",
   },
   description:
-    "Geolocation-based community problem reporting system with administrative review and descriptive hotspot mapping across the 13 wards of Lafia LGA, Nasarawa State.",
+    "Geolocation-based community problem reporting system with administrative review and descriptive hotspot mapping across the 13 wards of Lafia LGA, Nasarawa State, Nigeria.",
   keywords: [
     "Lafia",
+    "Lafia LGA",
     "Nasarawa State",
+    "Nigeria",
     "community reporting",
+    "civic tech",
     "geolocation",
     "hotspot mapping",
     "infrastructure",
@@ -75,9 +85,9 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
-      { url: "/icon.svg", type: "image/svg+xml" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
@@ -118,6 +128,13 @@ const jsonLd = {
     name: "Lafia Local Government Area, Nasarawa State, Nigeria",
   },
   url: siteUrl,
+  featureList: [
+    "Geolocation-based community reporting across 13 wards of Lafia LGA",
+    "Four standard categories: Infrastructure, Flooding, Security, Public Health",
+    "Separated review decision and operational status tracking",
+    "Advisory duplicate detection for human administrator review",
+    "Descriptive report-density hotspot mapping",
+  ],
 };
 
 export default async function RootLayout({
@@ -131,7 +148,11 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
@@ -139,10 +160,10 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="flex min-h-screen flex-col bg-[var(--surface-canvas)] font-sans text-black antialiased">
+      <body className="flex min-h-screen flex-col bg-[var(--surface-canvas)] font-sans text-[var(--text-primary)] antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-[#0F6FE0] focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-[#047857] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
         >
           Skip to main content
         </a>
@@ -151,7 +172,11 @@ export default async function RootLayout({
             <TopPageLoadBar />
             <AuthProvider initialUser={user} initialMode={mode}>
               <AppHeader />
-              <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="flex-1 focus:outline-none"
+              >
                 {children}
               </main>
               <AppFooter />
@@ -159,9 +184,9 @@ export default async function RootLayout({
                 position="top-right"
                 toastOptions={{
                   style: {
-                    fontFamily: "var(--font-poppins), Poppins, sans-serif",
+                    fontFamily: "var(--font-inter), Inter, system-ui, sans-serif",
                     borderRadius: "12px",
-                    boxShadow: "0 12px 28px rgba(0, 0, 0, 0.14)",
+                    boxShadow: "0 12px 28px rgba(15, 23, 42, 0.14)",
                   },
                 }}
                 richColors
